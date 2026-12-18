@@ -83,6 +83,19 @@ export const SITE_CONFIGS: Record<string, SiteConfig> = {
       },
     ],
   },
+  dtc: {
+    name: 'Durg Trade Center',
+    slug: 'dtc',
+    // Original site plan (DTC_SITE_PLAN.pdf, 4960×3509) with the white page removed
+    // (transparent) and cropped to the site — offset (126,140) from the PDF image.
+    mapImage: '/dtc/dtc-layout.webp',
+    svgW: 4746,
+    svgH: 3304,
+    logoPath: '/dtc-logo-white.svg',  // vector logo, white for the dark header pill / cards
+    metaTitle: 'DTC — Durg Trade Center',
+    metaDescription: 'Explore commercial shops at DTC — Durg Trade Center, a project by Mahavir Group. Interactive sales map with real-time availability, shop details, and pricing.',
+    reraNumber: 'PCGRERA131221001304',
+  },
 };
 
 export const DEFAULT_SITE: SiteConfig = SITE_CONFIGS['mangalamcity'];

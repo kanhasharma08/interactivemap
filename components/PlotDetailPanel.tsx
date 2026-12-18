@@ -48,6 +48,7 @@ function getHeroImage(plot: Plot, _siteSlug: string): HeroResult {
   if (plot.type === 'Premium')  return { images: [], gradient: 'linear-gradient(135deg, #78350f 0%, #b45309 100%)', emoji: '✨', label: 'Premium Plot' };
   if (plot.type === 'Mortgage') return { images: [], gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)', emoji: '🏦', label: 'Mortgage Plot' };
   if (plot.type === 'Amenity')  return { images: [], gradient: 'linear-gradient(135deg, #4c1d95 0%, #8b5cf6 100%)', emoji: '🏞️', label: 'Amenity Plot' };
+  if (plot.type === 'Commercial') return { images: [], gradient: 'linear-gradient(135deg, #0c1a2e 0%, #1e3a5f 50%, #334155 100%)', emoji: '🏬', label: 'Commercial Shop' };
   if (plot.type === 'N/A')      return { images: [], gradient: 'linear-gradient(135deg, #475569 0%, #94a3b8 100%)', emoji: '❓', label: 'Undefined Plot' };
   return { images: [], gradient: 'linear-gradient(135deg, #0f2027 0%, #203a43 40%, #2c5364 100%)', emoji: '🏠', label: 'Residential Plot' };
 }

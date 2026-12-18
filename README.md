@@ -33,12 +33,14 @@ An **interactive property map** for real estate projects. Users can:
 - Search plots by label (e.g. "D12", "L5")
 - Submit an enquiry (WhatsApp / website / visit)
 
-Currently hosts **two sites** on the same codebase:
+Currently hosts **four sites** on the same codebase:
 
 | Site slug | Project | Domain pattern |
 |---|---|---|
 | `mangalamcity` | Mangalam City | `mangalamcity.mahavirgroupindia.com` |
 | `bhaavbhumi` | Bhaavbhumi | `bhaavbhumi.mahavirgroupindia.com` |
+| `suncity` | Suncity (Extension + Anantam) | `suncity.mahavirgroupindia.com` |
+| `dtc` | DTC — Durg Trade Center | `dtc.mahavirgroupindia.com` |
 
 ---
 

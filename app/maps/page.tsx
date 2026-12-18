@@ -357,12 +357,12 @@ export default function MapsLandingPage() {
       {/* ── Cards ── */}
       <main style={{
         position: 'relative', zIndex: 10,
-        maxWidth: 1060, margin: '0 auto',
+        maxWidth: 1240, margin: '0 auto',
         padding: '0 24px 88px',
       }}>
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
           gap: 22,
           alignItems: 'stretch',
         }}>
@@ -379,7 +379,7 @@ export default function MapsLandingPage() {
           flexWrap: 'wrap', gap: 8,
         }}>
           <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.14)' }}>
-            Mahavir Group · Rajnandgaon, Chhattisgarh
+            Mahavir Group · Rajnandgaon &amp; Durg, Chhattisgarh
           </span>
           <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.14)' }}>
             All projects RERA approved
