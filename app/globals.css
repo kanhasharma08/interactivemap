@@ -616,9 +616,9 @@ html, body {
   flex-shrink: 0;
 }
 
-/* VR button in toolbar — hidden on mobile, replaced by FAB */
-.toolbar-vr-btn {
-  display: flex !important;
+/* VR button in toolbar — hidden on mobile (≤768px), where the floating VR button replaces it */
+@media (max-width: 768px) {
+  .toolbar .toolbar-vr-btn { display: none !important; }
 }
 
 /* ── Floating VR Action Button (mobile only) ── */
@@ -942,23 +942,51 @@ html, body {
 }
 
 .map-tooltip {
-  background: rgba(15,23,42,0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 12px;
-  padding: 10px 14px;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.05);
-  min-width: 120px;
+  background: #FFFFFF;
+  border: 1px solid #E2DED6;
+  border-radius: 10px;
+  padding: 9px 13px 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  min-width: 96px;
+  font-family: 'Inter', system-ui, sans-serif;
+  transform: translateY(-40%);   /* code already offsets it 14px right of the cursor */
 }
 
 .tooltip-label {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  color: white;
-  margin-bottom: 4px;
+  color: #14212B;
+  line-height: 1.2;
   letter-spacing: -0.1px;
 }
+
+.tooltip-status-inner {
+  margin-top: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #374151;
+  text-transform: capitalize;
+  line-height: 1.2;
+}
+.tooltip-status-inner::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+/* colours match the map legend */
+.tooltip-status-inner[data-status="available"] { color: #15803d; }
+.tooltip-status-inner[data-status="available"]::before { background: #22c55e; }
+.tooltip-status-inner[data-status="sold"],
+.tooltip-status-inner[data-status="reserved"] { color: #a16207; }
+.tooltip-status-inner[data-status="sold"]::before,
+.tooltip-status-inner[data-status="reserved"]::before { background: #eab308; }
+.tooltip-status-inner[data-status="N/A"] { color: #64748b; }
 
 .tooltip-status {
   font-size: 11px;
@@ -1351,7 +1379,7 @@ html, body {
   }
 
   /* Map panels */
-  .side-panel { width: 100%; right: 0; top: auto; bottom: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; max-height: 70vh; }
+  .side-panel { width: 100%; left: 0; right: 0; top: auto; bottom: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; max-height: 78vh; border-left: none; border-right: none; border-bottom: none; }
   .controls-bar { left: 8px; top: 8px; }
   .search-box { width: 200px; }
   .legend-widget {
@@ -1702,4 +1730,47 @@ html, body {
     font-size: 10px;
     flex-shrink: 0;
   }
+}
+
+/* ── Map compass (top-right of the map area) ── */
+.map-compass {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 20;
+  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.15));
+}
+.map-compass:hover { filter: drop-shadow(0 3px 10px rgba(15, 23, 42, 0.22)); }
+.map-compass:focus-visible { outline: 2px solid #17394F; outline-offset: 2px; }
+@media (max-width: 768px) {
+  .map-compass { width: 44px; height: 44px; top: 10px; right: 10px; }
+}
+
+/* ── HQ (super admin) on phones: sidebar becomes a top bar, grids stack ── */
+@media (max-width: 768px) {
+  .hq-root { flex-direction: column !important; }
+  .hq-sidebar { width: 100% !important; padding: 10px 12px !important; flex-direction: row !important; align-items: center;
+                gap: 10px; border-right: none !important; border-bottom: 1px solid #334155; overflow-x: auto; box-sizing: border-box; }
+  .hq-brand { padding: 0 !important; margin: 0 !important; flex-shrink: 0; }
+  .hq-brand > div { font-size: 14px !important; }
+  .hq-nav { flex-direction: row !important; padding: 0 !important; gap: 2px !important; flex-shrink: 0; }
+  .hq-nav a { padding: 8px 10px !important; font-size: 13px !important; white-space: nowrap; }
+  .hq-signout { margin-top: 0 !important; margin-left: auto; padding: 0 !important; flex-shrink: 0; }
+  .hq-signout button { padding: 8px 10px !important; white-space: nowrap; }
+  .hq-main { height: auto !important; overflow: visible !important; }
+  .hq-content { padding: 16px !important; }
+  .hq-grid-4 { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; margin-bottom: 24px !important; }
+  .hq-grid-3, .hq-form-grid { grid-template-columns: 1fr !important; }
+  .hq-table { display: block; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 480px) {
+  .hq-brand { display: none; }   /* keep the nav + sign-out on one row */
+  .hq-nav a svg { display: none; }
 }

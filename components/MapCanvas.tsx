@@ -225,6 +225,9 @@ export default function MapCanvas({ onOpenSpaceSelect }: MapCanvasProps) {
 
   // Transform stored in ref — never causes React re-renders during gestures
   const transformRef = useRef({ x: 0, y: 0, scale: 1 });
+  // Zoom-out floor: the scale at which the whole layout fits the screen (with a small margin).
+  // Zooming out further only shrinks the image into a blurry thumbnail, so we stop here.
+  const minScaleRef = useRef(0.05);
 
   // SVG element ref — pointer-events toggled during gestures to avoid per-frame hit-testing
   const svgGroupRef = useRef<SVGGElement>(null);
@@ -351,9 +354,11 @@ export default function MapCanvas({ onOpenSpaceSelect }: MapCanvasProps) {
   useEffect(() => {
     let hasFitted = false;
     const fit = () => {
-      if (!containerRef.current || hasFitted) return;
+      if (!containerRef.current) return;
       const { width, height } = containerRef.current.getBoundingClientRect();
       if (width === 0 || height === 0) return;
+      minScaleRef.current = Math.max(0.02, Math.min(width / SVG_W, height / SVG_H) * 0.9);
+      if (hasFitted) return;
       const s = Math.max(0.02, Math.min(width / SVG_W, height / SVG_H) * 0.95);
       const nx = (width - SVG_W * s) / 2;
       const ny = (height - SVG_H * s) / 2;
@@ -374,7 +379,7 @@ export default function MapCanvas({ onOpenSpaceSelect }: MapCanvasProps) {
     e.preventDefault();
     const zoomFactor = 1 + (-e.deltaY * 0.001) * 1.5;
     const prev = transformRef.current;
-    const newScale = Math.max(0.05, Math.min(10, prev.scale * zoomFactor));
+    const newScale = Math.max(minScaleRef.current, Math.min(10, prev.scale * zoomFactor));
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
@@ -482,7 +487,7 @@ export default function MapCanvas({ onOpenSpaceSelect }: MapCanvasProps) {
         const old_cmy = lastTouch.current.y - rect.top;
 
         const prev = transformRef.current;
-        const newScale = Math.max(0.05, Math.min(3, prev.scale * zoomFactor)); // max 3x on mobile
+        const newScale = Math.max(minScaleRef.current, Math.min(3, prev.scale * zoomFactor)); // max 3x on mobile
 
         if (!isFinite(newScale) || newScale <= 0) {
           lastTouch.current = { x: mx, y: my, dist };
@@ -550,7 +555,7 @@ export default function MapCanvas({ onOpenSpaceSelect }: MapCanvasProps) {
 
   const zoom = useCallback((delta: number) => {
     const prev = transformRef.current;
-    const newScale = Math.max(0.05, Math.min(10, prev.scale * (1 + delta)));
+    const newScale = Math.max(minScaleRef.current, Math.min(10, prev.scale * (1 + delta)));
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const cx = rect.width / 2, cy = rect.height / 2;
@@ -603,7 +608,8 @@ export default function MapCanvas({ onOpenSpaceSelect }: MapCanvasProps) {
       const statusEl = el.querySelector<HTMLElement>('.tooltip-status-inner');
       if (labelEl) labelEl.textContent = t.label;
       if (statusEl) {
-        statusEl.textContent = t.status || '';
+        statusEl.textContent = t.status === 'N/A' ? 'Not available' : (t.status || '');
+        statusEl.dataset.status = t.status || '';
         statusEl.style.display = t.status ? '' : 'none';
       }
     } else {
@@ -645,16 +651,21 @@ export default function MapCanvas({ onOpenSpaceSelect }: MapCanvasProps) {
               src={activeMapImage}
               alt={`${siteConfig.name} Map Layout`}
               draggable={false}
+              decoding="async"
               style={{
                 display: 'block',
-                width: SVG_W,
-                height: SVG_H,
+                // Calibrated placement as plain box geometry (identical mapping to the old
+                // translate(offset) scale(sx, sy) with origin top-left), so the image needs
+                // no extra CSS transform — the browser resamples it once instead of on every frame.
+                position: 'absolute',
+                left: Math.round(calibOffsetX),
+                top: Math.round(calibOffsetY),
+                width: SVG_W * calibScaleX,
+                height: SVG_H * calibScaleY,
                 pointerEvents: 'none',
                 userSelect: 'none',
-                transformOrigin: 'top left',
                 // No translateZ/backfaceVisibility — parent canvas already on GPU layer.
                 // Nested GPU promotions double texture memory and cause layer upload jank.
-                transform: `translate(${Math.round(calibOffsetX)}px, ${Math.round(calibOffsetY)}px) scale(${calibScaleX}, ${calibScaleY})`,
               }}
             />
             <svg
@@ -688,6 +699,37 @@ export default function MapCanvas({ onOpenSpaceSelect }: MapCanvasProps) {
           </div>
         </div>
       </div>
+
+      {/* ── Compass: needle follows the map rotation; click to turn north up ── */}
+      {(() => {
+        const northDeg = siteConfig.northDeg ?? 0;
+        const needle = northDeg + rotation;
+        const northUp = ((-northDeg + 540) % 360) - 180;   // rotation that puts north at the top
+        return (
+          <button
+            type="button"
+            className="map-compass"
+            onClick={() => setRotation(northUp)}
+            title="North — click to turn the map north-up"
+            aria-label="Compass. Click to rotate the map so north is up"
+          >
+            <svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true">
+              <circle cx="24" cy="24" r="22" fill="#FFFFFF" stroke="#D9D6CE" strokeWidth="1.5" />
+              {[0, 90, 180, 270].map(t => (
+                <line key={t} x1="24" y1="4.5" x2="24" y2="8" stroke="#B9B5AC" strokeWidth="1.5"
+                  transform={`rotate(${t} 24 24)`} />
+              ))}
+              <g style={{ transform: `rotate(${needle}deg)`, transformOrigin: '24px 24px', transition: 'transform 0.25s ease' }}>
+                <path d="M24 9 L29 24 L19 24 Z" fill="#C8352B" />
+                <path d="M24 39 L29 24 L19 24 Z" fill="#9AA0A6" />
+                <circle cx="24" cy="24" r="2.2" fill="#FFFFFF" stroke="#6B7280" strokeWidth="1" />
+                <text x="24" y="7.2" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#C8352B"
+                  fontFamily="Inter, system-ui, sans-serif" style={{ transform: 'translateY(-0.5px)' }}>N</text>
+              </g>
+            </svg>
+          </button>
+        );
+      })()}
 
       <div className="toolbar">
         <button className="toolbar-btn" onClick={() => zoom(0.3)} title="Zoom In">

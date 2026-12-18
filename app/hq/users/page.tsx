@@ -159,7 +159,7 @@ export default async function HQUsers() {
         <form action={addUser} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
 
           {/* Row 1 — credentials + role */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+          <div className="hq-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
             <div>
               <label style={{ display: 'block', fontSize: 12, color: '#94a3b8', marginBottom: 6, fontWeight: 500 }}>Email</label>
               <input name="email" type="email" required placeholder="admin@example.com"
@@ -222,7 +222,7 @@ export default async function HQUsers() {
 
       {/* ── Admin Table ────────────────────────────────────────── */}
       <div style={{ background: '#1e293b', borderRadius: 16, border: '1px solid #334155', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', color: '#e2e8f0' }}>
+        <table className="hq-table" style={{ width: '100%', borderCollapse: 'collapse', color: '#e2e8f0' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid #334155', background: '#0f172a' }}>
               <th style={{ textAlign: 'left', padding: '14px 16px', fontWeight: 600, fontSize: 13 }}>Email</th>

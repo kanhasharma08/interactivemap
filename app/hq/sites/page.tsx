@@ -25,7 +25,7 @@ export default async function HQSites() {
 
       <div style={{ background: '#1e293b', padding: 24, borderRadius: 16, border: '1px solid #334155', marginBottom: 32 }}>
         <h2 style={{ fontSize: 16, fontWeight: 600, color: 'white', marginBottom: 16 }}>Add New Site</h2>
-        <form action={addSite} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr auto', gap: 16, alignItems: 'end' }}>
+        <form action={addSite} className="hq-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr auto', gap: 16, alignItems: 'end' }}>
           <div>
             <label style={{ display: 'block', fontSize: 12, color: '#94a3b8', marginBottom: 6 }}>Site Name</label>
             <input name="name" required placeholder="e.g. BhaavBhumi" style={{ width: '100%', padding: '10px 12px', background: '#0f172a', border: '1px solid #334155', borderRadius: 8, color: 'white' }} />
@@ -49,7 +49,7 @@ export default async function HQSites() {
       </div>
 
       <div style={{ background: '#1e293b', borderRadius: 16, border: '1px solid #334155', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', color: '#e2e8f0' }}>
+        <table className="hq-table" style={{ width: '100%', borderCollapse: 'collapse', color: '#e2e8f0' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid #334155', background: '#0f172a' }}>
               <th style={{ textAlign: 'left', padding: '16px', fontWeight: 600, fontSize: 14 }}>Site Name</th>

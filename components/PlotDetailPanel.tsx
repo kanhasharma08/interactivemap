@@ -258,7 +258,7 @@ export default function PlotDetailPanel() {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                style={{ position: 'absolute', top: 12, right: 12, bottom: 12, zIndex: 60 }}
+                style={{ zIndex: 60 }}  /* position comes from .side-panel (bottom sheet on mobile) */
               >
                 {/* ─── Hero / Header ─── */}
                 <div

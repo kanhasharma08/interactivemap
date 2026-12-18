@@ -1,7 +1,7 @@
 // Site configuration — one entry per site slug
 // Add new sites here as you expand
 
-const STORAGE_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/maps_images`;
+// Original (non-transparent) layouts remain in Supabase Storage: maps_images/<site>/layouts/
 
 
 export interface MapVariant {
@@ -33,42 +33,57 @@ export interface SiteConfig {
   metaDescription: string;
   reraNumber?: string;   // single RERA (used when logos[] is absent)
   mapVariants?: MapVariant[]; // optional list of map image variants to switch between
+  location?: string;     // shown on the All Maps page
+  northDeg?: number;     // where north points on the layout image, clockwise from 'up' (0 = north-up)
+  cardLogos?: string[];  // logo(s) for the light All Maps cards (dark-ink versions)
 }
 
+// Layout images: same pixel size and content as the originals in Supabase Storage
+// (maps_images/*/layouts/), with only the white page background made transparent.
+// Plot coordinates and variant offsets are therefore unchanged.
 export const SITE_CONFIGS: Record<string, SiteConfig> = {
   mangalamcity: {
     name: 'Mangalam City',
     slug: 'mangalamcity',
-    mapImage: `${STORAGE_URL}/mangalamcity/layouts/map-layout-hq-optimized.webp`,  // default is now the HQ map
+    mapImage: '/layouts/mangalam-hq-transparent.webp',  // default is now the HQ map
     svgW: 4762,
     svgH: 6735,
     logoPath: '/mangalam-logo.png',
     metaTitle: 'Mangalam City',
     metaDescription: 'Explore premium residential plots in Mangalam City, Rajnandgaon. Interactive sales map with real-time availability, plot details, and pricing.',
     reraNumber: 'PCGRERA081024001839',
+    location: 'Rajnandgaon, Chhattisgarh',
+    cardLogos: ['/mangalam-logo-light.png'],
+    northDeg: 270,  // N arrow on the plan points left
     mapVariants: [
-      { id: 'hq',       label: 'Map 1 (HQ)',      mapImage: `${STORAGE_URL}/mangalamcity/layouts/map-layout-hq-optimized.webp`, offsetX: 20, offsetY: 530, scaleX: 0.9933, scaleY: 0.8419 },
-      { id: 'original', label: 'Map 2 (Original)', mapImage: `${STORAGE_URL}/mangalamcity/layouts/map-layout-optimized.webp`,    offsetX: 0,  offsetY: 0,   scaleX: 1,      scaleY: 1      },
+      { id: 'hq',       label: 'Map 1 (HQ)',      mapImage: '/layouts/mangalam-hq-transparent.webp', offsetX: 20, offsetY: 530, scaleX: 0.9933, scaleY: 0.8419 },
+      { id: 'original', label: 'Map 2 (Original)', mapImage: '/layouts/mangalam-original-transparent.webp',    offsetX: 0,  offsetY: 0,   scaleX: 1,      scaleY: 1      },
     ],
   },
   bhaavbhumi: {
     name: 'Bhaavbhumi',
     slug: 'bhaavbhumi',
-    mapImage: `${STORAGE_URL}/bhaavbhumi/layouts/bhaavbhumi-layout.webp`,
+    mapImage: '/layouts/bhaavbhumi-transparent.webp',
     svgW: 3573,
     svgH: 5031,
     logoPath: '/bhaavbhumi-logo.png',
     metaTitle: 'Bhaavbhumi',
     metaDescription: 'Explore premium residential plots in Bhaavbhumi, Rajnandgaon. Interactive sales map with real-time availability, plot details, and pricing.',
     reraNumber: 'PCGRERA230224001734',
+    location: 'Rajnandgaon, Chhattisgarh',
+    cardLogos: ['/bhaavbhumi-logo-trimmed.png'],
+    northDeg: 180,  // N arrow on the plan points down
   },
   suncity: {
     name: 'Suncity',
     slug: 'suncity',
-    mapImage: `${STORAGE_URL}/suncity/layouts/suncity-layout.webp`,
+    mapImage: '/layouts/suncity-transparent.webp',
     svgW: 5247,
     svgH: 4176,
     metaTitle: 'Suncity — Mahavir Group',
+    location: 'Rajnandgaon, Chhattisgarh',
+    cardLogos: ['/extension-light.png', '/anantam-light.png'],
+    northDeg: 270,  // N arrow on the plan points left
     metaDescription: 'Explore premium residential plots in Suncity, Rajnandgaon. Interactive sales map for Suncity Extension and Suncity Anantam with real-time availability, plot details, and pricing.',
     logos: [
       {
@@ -95,6 +110,9 @@ export const SITE_CONFIGS: Record<string, SiteConfig> = {
     metaTitle: 'DTC — Durg Trade Center',
     metaDescription: 'Explore commercial shops at DTC — Durg Trade Center, a project by Mahavir Group. Interactive sales map with real-time availability, shop details, and pricing.',
     reraNumber: 'PCGRERA131221001304',
+    location: 'Durg, Chhattisgarh',
+    cardLogos: ['/dtc-logo.svg'],
+    northDeg: 0,  // plan is north-up
   },
 };
 

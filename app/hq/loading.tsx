@@ -48,7 +48,7 @@ export default function HQLoading() {
         <div className="hq-sk" style={{ width: 340, height: 15, marginBottom: 36 }} />
 
         {/* Stat cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 40 }}>
+        <div className="hq-grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 40 }}>
           {[0,1,2,3].map(i => (
             <div key={i} style={{ background: '#1e293b', borderRadius: 16, padding: 24, border: '1px solid #334155' }}>
               <div className="hq-sk" style={{ width: 90, height: 13, marginBottom: 12 }} />

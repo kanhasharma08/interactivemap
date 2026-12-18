@@ -24,7 +24,7 @@ export default async function HQDashboard() {
       <p style={{ color: '#94a3b8', marginBottom: 32 }}>Here is the global overview of your real estate empire.</p>
 
       {/* Stats Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 40 }}>
+      <div className="hq-grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 40 }}>
         {[
           { label: 'Active Sites', value: totalSites || 0, color: '#3b82f6' },
           { label: 'Total Plots', value: totalPlots || 0, color: '#8b5cf6' },
@@ -40,7 +40,7 @@ export default async function HQDashboard() {
 
       <div style={{ background: '#1e293b', borderRadius: 16, padding: 24, border: '1px solid #334155' }}>
         <h2 style={{ fontSize: 18, fontWeight: 700, color: 'white', marginBottom: 20 }}>Recent Sites</h2>
-        <table style={{ width: '100%', borderCollapse: 'collapse', color: '#e2e8f0' }}>
+        <table className="hq-table" style={{ width: '100%', borderCollapse: 'collapse', color: '#e2e8f0' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid #334155' }}>
               <th style={{ textAlign: 'left', padding: '12px 16px', fontWeight: 600, fontSize: 14 }}>Site Name</th>
