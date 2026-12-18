@@ -5,7 +5,12 @@ import { redirect } from 'next/navigation';
 import DeleteAdminButton from './DeleteAdminButton';
 import EditAdminButton from './EditAdminButton';
 
-export default async function HQUsers() {
+export default async function HQUsers({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; success?: string }>;
+}) {
+  const params = await searchParams;
   const { data: sites } = await supabaseAdmin.from('sites').select('id, name').order('name');
 
   const { data: siteUsers } = await supabaseAdmin
@@ -152,6 +157,25 @@ export default async function HQUsers() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 800, color: 'white', marginBottom: 24 }}>Manage Admins</h1>
+
+      {params.error && (
+        <div style={{
+          background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.35)',
+          color: '#fca5a5', padding: '12px 16px', borderRadius: 10, fontSize: 13, marginBottom: 20,
+        }}>
+          {params.error === 'no_sites' || params.error === 'no_sites_selected'
+            ? 'Site Admins must be assigned to at least one site.'
+            : decodeURIComponent(params.error)}
+        </div>
+      )}
+      {params.success && (
+        <div style={{
+          background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.35)',
+          color: '#6ee7b7', padding: '12px 16px', borderRadius: 10, fontSize: 13, marginBottom: 20,
+        }}>
+          {params.success === 'updated' ? 'Admin access updated successfully.' : 'Admin created successfully.'}
+        </div>
+      )}
 
       {/* ── Add Admin Form ─────────────────────────────────────── */}
       <div style={{ background: '#1e293b', padding: 24, borderRadius: 16, border: '1px solid #334155', marginBottom: 32 }}>

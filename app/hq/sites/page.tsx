@@ -1,6 +1,7 @@
 import React from 'react';
 import { supabaseAdmin } from '@/lib/supabase-server';
 import { revalidatePath } from 'next/cache';
+import SiteActions from './SiteActions';
 
 export default async function HQSites() {
   const { data: sites } = await supabaseAdmin.from('sites').select('*').order('created_at', { ascending: false });
@@ -8,14 +9,25 @@ export default async function HQSites() {
   async function addSite(formData: FormData) {
     'use server';
     const name = formData.get('name') as string;
-    const slug = formData.get('slug') as string;
+    const slug = (formData.get('slug') as string).trim().toLowerCase();
     const width = parseInt(formData.get('width') as string) || 4762;
     const height = parseInt(formData.get('height') as string) || 6735;
     
     await supabaseAdmin.from('sites').insert({
-      name, slug, svg_width: width, svg_height: height
+      name, slug, svg_width: width, svg_height: height, is_active: true
     });
     
+    revalidatePath('/hq/sites');
+    revalidatePath('/hq/users');
+  }
+
+  async function toggleSiteStatus(formData: FormData) {
+    'use server';
+    const siteId = formData.get('site_id') as string;
+    const nextActive = formData.get('next_active') === 'true';
+    if (!siteId) return;
+
+    await supabaseAdmin.from('sites').update({ is_active: nextActive }).eq('id', siteId);
     revalidatePath('/hq/sites');
   }
 
@@ -56,6 +68,7 @@ export default async function HQSites() {
               <th style={{ textAlign: 'left', padding: '16px', fontWeight: 600, fontSize: 14 }}>Slug</th>
               <th style={{ textAlign: 'left', padding: '16px', fontWeight: 600, fontSize: 14 }}>Dimensions</th>
               <th style={{ textAlign: 'left', padding: '16px', fontWeight: 600, fontSize: 14 }}>Status</th>
+              <th style={{ textAlign: 'right', padding: '16px', fontWeight: 600, fontSize: 14 }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -71,6 +84,14 @@ export default async function HQSites() {
                     <span style={{ color: '#10b981', fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}><div style={{ width: 8, height: 8, background: '#10b981', borderRadius: '50%' }} /> Active</span> : 
                     <span style={{ color: '#ef4444', fontSize: 13, fontWeight: 600 }}>Inactive</span>
                   }
+                </td>
+                <td style={{ padding: '16px', textAlign: 'right' }}>
+                  <SiteActions
+                    siteId={site.id}
+                    slug={site.slug}
+                    isActive={Boolean(site.is_active)}
+                    toggleAction={toggleSiteStatus}
+                  />
                 </td>
               </tr>
             ))}

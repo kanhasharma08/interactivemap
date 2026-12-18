@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useApp } from '@/lib/context';
 import { getSiteConfig } from '@/data/sites';
+import { isPlotMapped } from '@/data/plots';
 
 export default function AdminMapper({ plotId, onCancel, onSave }: { plotId: string; onCancel: () => void; onSave: () => void }) {
   const { plots, updatePlot, siteSlug } = useApp();
@@ -214,7 +215,7 @@ export default function AdminMapper({ plotId, onCancel, onSave }: { plotId: stri
             </div>
             <svg width={SVG_W} height={SVG_H} viewBox={`0 0 ${SVG_W} ${SVG_H}`} style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', transform: `rotate(${rotation}deg)`, transformOrigin: 'center center' }}>
               {/* Show already mapped plots faintly */}
-              {plots.filter(p => p.id !== plot.id).map(p => (
+              {plots.filter(p => p.id !== plot.id && isPlotMapped(p)).map(p => (
                 p.points ? (
                   <polygon key={p.id} points={p.points} fill="rgba(59,130,246,0.2)" stroke="rgba(59,130,246,0.5)" strokeWidth={1} />
                 ) : p.path ? (

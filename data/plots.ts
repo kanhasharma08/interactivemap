@@ -35,3 +35,8 @@ export function getPlotDotColor(type: Plot['type'], status: Plot['status']): str
   if (type === 'Mortgage') return '#ef4444';
   return getStatusColor(status);
 }
+
+/** True once a plot/shop has drawn map geometry (polygon, path, or non-zero box). */
+export function isPlotMapped(plot: Plot): boolean {
+  return Boolean(plot.points || plot.path || (plot.width > 0 && plot.height > 0));
+}

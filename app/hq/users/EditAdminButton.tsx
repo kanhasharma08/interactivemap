@@ -30,10 +30,16 @@ export default function EditAdminButton({
     }
   };
 
+  const openModal = () => {
+    setRole(currentRole);
+    setSelectedSites(currentSiteIds);
+    setIsOpen(true);
+  };
+
   return (
     <>
       <button 
-        onClick={() => setIsOpen(true)}
+        onClick={openModal}
         style={{
           background: 'rgba(59,130,246,0.1)',
           color: '#3b82f6',

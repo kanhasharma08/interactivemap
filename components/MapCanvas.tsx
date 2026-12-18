@@ -4,7 +4,7 @@ import React, { useRef, useState, useEffect, useCallback, useMemo, memo } from '
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '@/lib/context';
-import { PLOTS, OPEN_SPACES, getStatusColor, getStatusBg, getPlotDotColor } from '@/data/plots';
+import { PLOTS, OPEN_SPACES, getStatusColor, getStatusBg, getPlotDotColor, isPlotMapped } from '@/data/plots';
 import { Plot, OpenSpace } from '@/types';
 import { getSiteConfig } from '@/data/sites';
 import type { VrHotspot } from '@/components/PannellumViewer';
@@ -683,7 +683,7 @@ export default function MapCanvas({ onOpenSpaceSelect }: MapCanvasProps) {
                 {OPEN_SPACES.map(os => (
                   <OpenSpaceCell key={os.id} os={os} onSelect={onOpenSpaceSelect} />
                 ))}
-                {plots.map(plot => (
+                {plots.filter(isPlotMapped).map(plot => (
                   <PlotCell
                     key={plot.id}
                     plot={plot}

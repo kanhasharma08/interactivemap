@@ -350,13 +350,15 @@ export default function PlotDetailPanel() {
                 <div className="panel-body" style={{ padding: '20px 22px' }}>
                   <motion.div variants={fadeUp} initial="initial" animate="animate" transition={{ delay: 0.25 }}>
                     <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--text-muted)', marginBottom: 4 }}>
-                      {selectedPlot.type === 'Amenity' ? 'Details' : 'Plot Details'}
+                      {selectedPlot.type === 'Amenity' ? 'Details' : selectedPlot.type === 'Commercial' ? 'Shop Details' : 'Plot Details'}
                     </div>
                     {selectedPlot.type !== 'Amenity' && (
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--border-light)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <span style={{ fontSize: 14, width: 20, textAlign: 'center' }}>📐</span>
-                          <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>Plot Size (Area)</span>
+                          <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
+                            {selectedPlot.type === 'Commercial' ? 'Shop Size (Area)' : 'Plot Size (Area)'}
+                          </span>
                           <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.5px', color: '#94a3b8', background: 'rgba(100,116,139,0.25)', border: '1px solid rgba(100,116,139,0.45)', borderRadius: 4, padding: '2px 6px', textTransform: 'uppercase' }}>approx</span>
                         </div>
                         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
@@ -364,10 +366,21 @@ export default function PlotDetailPanel() {
                         </span>
                       </div>
                     )}
+                    {selectedPlot.type !== 'Amenity' && selectedPlot.description && (
+                      <InfoRow
+                        icon="🏗️"
+                        label="Construction Area"
+                        value={selectedPlot.description.replace(/^Construction Area:\s*/i, '')}
+                      />
+                    )}
                     {selectedPlot.type !== 'Amenity' && selectedPlot.facing !== 'N/A' && <InfoRow icon={facingIcon(selectedPlot.facing)} label="Facing" value={selectedPlot.facing} />}
                     {selectedPlot.type !== 'Amenity' && selectedPlot.phase !== 'N/A' && <InfoRow icon="🏘️" label="Phase" value={`Phase ${selectedPlot.phase}`} />}
-                    {selectedPlot.type !== 'Amenity' && <InfoRow icon="🏷️" label="Plot No." value={selectedPlot.label} />}
-                    <InfoRow icon="📋" label="Type" value={selectedPlot.type === 'Residential' ? 'Plot' : selectedPlot.type} />
+                    {selectedPlot.type !== 'Amenity' && <InfoRow icon="🏷️" label={selectedPlot.type === 'Commercial' ? 'Shop No.' : 'Plot No.'} value={selectedPlot.label} />}
+                    <InfoRow
+                      icon="📋"
+                      label="Type"
+                      value={selectedPlot.type === 'Residential' ? 'Plot' : selectedPlot.type === 'Commercial' ? 'Commercial Shop' : selectedPlot.type}
+                    />
                   </motion.div>
 
                   <motion.div variants={fadeUp} initial="initial" animate="animate" transition={{ delay: 0.3 }} style={{ marginTop: 20 }}>

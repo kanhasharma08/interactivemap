@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '@/lib/context';
 import { Plot, PlotStatus, Enquiry } from '@/types';
-import { formatPrice } from '@/data/plots';
+import { formatPrice, isPlotMapped } from '@/data/plots';
 import AdminMapper from '@/components/AdminMapper';
 import Link from 'next/link';
 
@@ -14,6 +14,7 @@ import { logout } from './actions';
 interface AdminDashboardProps {
   userEmail?: string;
   accessibleSites: Array<{ id: string, name: string, slug: string }>;
+  isSuperAdmin?: boolean;
 }
 
 // ── Plot Management ──────────────────────────────────────────────────────────
@@ -260,24 +261,30 @@ function PlotManagement() {
                       value={editData.label ?? plot.label} onChange={e => setEditData(d => ({ ...d, label: e.target.value }))} />
                   ) : (
                     <span style={{ fontWeight: 700, color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: plot.type === 'Premium' ? '#eab308' : plot.type === 'Mortgage' ? '#ef4444' : '#3b82f6', flexShrink: 0 }} />
+                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: plot.type === 'Premium' ? '#eab308' : plot.type === 'Mortgage' ? '#ef4444' : plot.type === 'Commercial' ? '#0284c7' : '#3b82f6', flexShrink: 0 }} />
                       {plot.label}
+                      {!isPlotMapped(plot) && (
+                        <span style={{ fontSize: 10, fontWeight: 600, padding: '1px 6px', borderRadius: 4, background: 'rgba(245,158,11,0.12)', color: '#d97706' }}>
+                          Unmapped
+                        </span>
+                      )}
                     </span>
                   )}
                 </td>
                 {/* Type */}
                 <td>
                   {editingId === plot.id ? (
-                    <select className="form-select" style={{ fontSize: 12, padding: '4px 8px', width: 110 }}
+                    <select className="form-select" style={{ fontSize: 12, padding: '4px 8px', width: 115 }}
                       value={editData.type || plot.type} onChange={e => setEditData(d => ({ ...d, type: e.target.value as Plot['type'] }))}>
                       <option value="Residential">Residential</option>
+                      <option value="Commercial">Commercial</option>
                       <option value="Premium">Premium</option>
                       <option value="Mortgage">Mortgage</option>
                       <option value="Amenity">Amenity</option>
                       <option value="N/A">N/A</option>
                     </select>
                   ) : (
-                    <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: plot.type === 'Premium' ? 'rgba(234,179,8,0.1)' : plot.type === 'Mortgage' ? 'rgba(239,68,68,0.08)' : 'rgba(59,130,246,0.08)', color: plot.type === 'Premium' ? '#b45309' : plot.type === 'Mortgage' ? '#dc2626' : '#1e40af' }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: plot.type === 'Premium' ? 'rgba(234,179,8,0.1)' : plot.type === 'Mortgage' ? 'rgba(239,68,68,0.08)' : plot.type === 'Commercial' ? 'rgba(14,165,233,0.1)' : 'rgba(59,130,246,0.08)', color: plot.type === 'Premium' ? '#b45309' : plot.type === 'Mortgage' ? '#dc2626' : plot.type === 'Commercial' ? '#0284c7' : '#1e40af' }}>
                       {plot.type}
                     </span>
                   )}
@@ -339,7 +346,9 @@ function PlotManagement() {
                   ) : (
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button className="btn btn-outline" style={{ padding: '5px 12px', fontSize: 11 }} onClick={() => startEdit(plot)}>Edit</button>
-                      <button className="btn btn-primary" style={{ padding: '5px 12px', fontSize: 11 }} onClick={() => setMappingId(plot.id)}>Remap</button>
+                      <button className="btn btn-primary" style={{ padding: '5px 12px', fontSize: 11 }} onClick={() => setMappingId(plot.id)}>
+                        {isPlotMapped(plot) ? 'Remap' : 'Map'}
+                      </button>
                       <button className="btn btn-outline" style={{ padding: '5px 12px', fontSize: 11, color: '#dc2626', borderColor: 'rgba(220,38,38,0.3)' }}
                         onClick={() => { if (window.confirm(`Delete plot ${plot.label}?`)) deletePlot(plot.id); }}>
                         Delete
@@ -437,7 +446,7 @@ function SiteSwitcher({ accessibleSites, currentSlug }: { accessibleSites: Array
     } else {
       // On production: navigate to the real subdomain
       const parts = hostname.split('.');
-      const baseDomain = parts.slice(1).join('.'); // e.g. mahavirgroupindia.com
+      const baseDomain = parts.length >= 3 ? parts.slice(1).join('.') : hostname;
       window.location.href = `${window.location.protocol}//${slug}.${baseDomain}/admin`;
     }
     setOpen(false);
@@ -512,7 +521,7 @@ function SiteSwitcher({ accessibleSites, currentSlug }: { accessibleSites: Array
 // ── Admin Dashboard ──────────────────────────────────────────────────────────
 type AdminTab = 'plots' | 'enquiries';
 
-export default function AdminDashboard({ userEmail, accessibleSites }: AdminDashboardProps) {
+export default function AdminDashboard({ userEmail, accessibleSites, isSuperAdmin }: AdminDashboardProps) {
   const { siteSlug } = useApp();
   const [tab, setTab] = useState<AdminTab>('plots');
 
@@ -565,6 +574,11 @@ export default function AdminDashboard({ userEmail, accessibleSites }: AdminDash
         </div>
 
         <div style={{ display: 'flex', gap: 6 }}>
+          {isSuperAdmin && (
+            <Link href="/hq" style={{ fontSize: 11, color: '#f59e0b', textDecoration: 'none', padding: '6px 10px', borderRadius: 6, background: 'rgba(245,158,11,0.12)', fontWeight: 600, whiteSpace: 'nowrap', display: 'inline-block' }}>
+              HQ
+            </Link>
+          )}
           <Link href="/" style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', padding: '6px 10px', borderRadius: 6, background: 'rgba(255,255,255,0.05)', whiteSpace: 'nowrap', display: 'inline-block' }}>
             ← Map
           </Link>

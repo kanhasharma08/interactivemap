@@ -72,20 +72,29 @@ export default async function AdminPage() {
     .select('role, sites(id, name, slug)')
     .eq('user_id', user.id)
 
-  const isSuperAdmin = siteUsers?.some(su => su.role === 'super_admin')
+  const isSuperAdmin = Boolean(siteUsers?.some(su => su.role === 'super_admin'))
 
-  // Build list of sites this admin can access
-  const accessibleSites = (siteUsers || [])
-    .filter(su => su.role !== 'super_admin')
-    .map(su => {
-      const site = Array.isArray(su.sites) ? su.sites[0] : su.sites
-      return {
-        id: (site as any)?.id || '',
-        name: (site as any)?.name || '',
-        slug: (site as any)?.slug || ''
-      }
-    })
-    .filter(s => s.slug !== '')
+  // Super Admins have access to every site; Site Admins only get their assigned sites
+  let accessibleSites: Array<{ id: string; name: string; slug: string }> = []
+  if (isSuperAdmin) {
+    const { data: allSites } = await supabaseAdmin
+      .from('sites')
+      .select('id, name, slug')
+      .order('name')
+    accessibleSites = (allSites || []).filter(s => s.slug !== '')
+  } else {
+    accessibleSites = (siteUsers || [])
+      .filter(su => su.role !== 'super_admin')
+      .map(su => {
+        const site = Array.isArray(su.sites) ? su.sites[0] : su.sites
+        return {
+          id: (site as any)?.id || '',
+          name: (site as any)?.name || '',
+          slug: (site as any)?.slug || ''
+        }
+      })
+      .filter(s => s.slug !== '')
+  }
 
   // ── Site isolation check ─────────────────────────────────────────────────
   // Super admins bypass this check. Site admins must have the current subdomain in their list.
@@ -98,5 +107,5 @@ export default async function AdminPage() {
   }
   // ─────────────────────────────────────────────────────────────────────────
 
-  return <AdminDashboard userEmail={user.email} accessibleSites={accessibleSites} />
+  return <AdminDashboard userEmail={user.email} accessibleSites={accessibleSites} isSuperAdmin={isSuperAdmin} />
 }
